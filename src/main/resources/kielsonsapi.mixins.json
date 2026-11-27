@@ -4,17 +4,26 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BlockMixin",
-    "BowItemMixin",
-    "CrossbowItemMixin",
     "LivingEntityMixin",
-    "PersistentProjectileEntityMixin",
-    "PlayerEntityMixin"
+    "entity_attributes.EntityMixin",
+    "entity_attributes.ItemStackAttributeTooltipMixin",
+    "entity_attributes.LivingEntityMixin",
+    "entity_attributes.MobMixin",
+    "entity_attributes.PlayerMixin",
+    "entity_attributes.TargetingConditionsMixin",
+    "entity_attributes.VillagerMixin",
+    "luck.LootItemRandomChanceConditionMixin",
+    "luck.LootParamsBuilderMixin",
+    "luck.LootPoolMixin",
+    "luck.LootPoolSingletonContainerMixin",
+    "ranged.BowItemMixin",
+    "ranged.CrossbowItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
-    "client.AbstractClientPlayerEntityMixin",
-    "client.HeldItemRendererMixin"
+    "client.AbstractClientPlayerMixin",
+    "client.ItemInHandRendererMixin"
   ]
 }

@@ -2,6 +2,10 @@ package com.kielson.util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
+import com.kielson.item.CustomShield;
+import com.kielson.item.ShieldMaterial;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
@@ -12,16 +16,59 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantments;
 
+import static com.kielson.KielsonsAPI.isBetterCombatLoaded;
+import static com.kielson.KielsonsAPIComponents.TWO_HANDED;
+
 public class TooltipHelper {
 
     public static void updateTooltipText(ItemStack itemStack, List<Component> lines) {
-        if(itemStack.getItem() instanceof ProjectileWeaponItem){
+        addTwoHandedTooltip(itemStack, lines);
+
+        if (itemStack.getItem() instanceof CustomShield) {
+            addShieldTooltips(itemStack, lines);
+        }
+
+        if (itemStack.getItem() instanceof ProjectileWeaponItem){
             mergeAttributeLines(lines);
             fixRangedDamage(lines, itemStack);
             fixPullTime(lines, itemStack);
         }
     }
 
+    private static void addTwoHandedTooltip(ItemStack stack, List<Component> lines){
+        if (Boolean.TRUE.equals(stack.get(TWO_HANDED)) && !isBetterCombatLoaded()) {
+            Optional<Integer> goodValue = Optional.empty();
+            for (int i = 0; i < lines.size(); ++i) {
+                Component line = lines.get(i);
+                ComponentContents content = line.getContents();
+                if (content instanceof TranslatableContents translatable) {
+                    if (translatable.getKey().startsWith("item.modifiers") || translatable.getKey().startsWith("potion.whenDrank")) {
+                        goodValue = Optional.of(i);
+                        break;
+                    }
+                }
+            }
+            Component text = Component.empty().append(Component.translatable("item.modifiers.two_handed").withStyle(ChatFormatting.GRAY));
+            if (goodValue.isEmpty()) lines.addLast(text);
+            else lines.add(goodValue.get(), text);
+        }
+    }
+
+    private static void addShieldTooltips(ItemStack stack, List<Component> lines) {
+        if (!(stack.getItem() instanceof CustomShield customShield)) {
+            return;
+        }
+        ShieldMaterial material = customShield.getMaterial();
+        String minBlockedDamage = String.valueOf(material.baseBlockedDamage()).replaceAll("[.]0+", "");
+        String percBlockedDamage = String.valueOf(material.blockedDamagePercentage() * 100).replaceAll("[.]0+", "");
+        String disabledCooldown = String.valueOf(material.disabledCooldown()).replaceAll("[.]0+", "");
+
+        lines.addLast(Component.literal(""));
+        lines.addLast(Component.translatable("shield.whenUsed").withStyle(ChatFormatting.GRAY));
+        lines.addLast(Component.literal(" ").append(Component.translatable("shield.minBlockedDamage", minBlockedDamage).withStyle(ChatFormatting.BLUE)));
+        lines.addLast(Component.literal(" ").append(Component.translatable("shield.percBlockedDamage", percBlockedDamage).withStyle(ChatFormatting.BLUE)));
+        lines.addLast(Component.literal(" ").append(Component.translatable("shield.disabledCooldown", disabledCooldown).withStyle(ChatFormatting.BLUE)));
+    }
 
     private static void mergeAttributeLines(List<Component> tooltip) {
         List<Component> heldInHandLines = new ArrayList<>();
@@ -63,7 +110,7 @@ public class TooltipHelper {
     }
 
     private static void fixRangedDamage(List<Component> tooltip, ItemStack stack) {
-        String attributeTranslationKey = "attribute.name.generic.ranged_damage";
+        String attributeTranslationKey = "attribute.name.ranged_damage";
         for (int i = 0; i < tooltip.size(); i++) {
             Component line = tooltip.get(i);
             ComponentContents content = line.getContents();
@@ -75,8 +122,9 @@ public class TooltipHelper {
                         if (arg instanceof String string) {
                             try {
                                 attributeValue = Double.parseDouble(string);
-                                if (ItemHelper.checkEnchantmentLevel(stack, Enchantments.POWER).isPresent()){
-                                    attributeValue += (attributeValue * 0.25) * (ItemHelper.checkEnchantmentLevel(stack, Enchantments.POWER).get() + 1);
+                                Optional<Integer> powerLevel = ItemHelper.checkEnchantmentLevel(stack, Enchantments.POWER);
+                                if (powerLevel.isPresent()){
+                                    attributeValue += (attributeValue * 0.25) * (powerLevel.get() + 1);
                                 }
                             } catch (Exception ignored) {
                             }
@@ -102,7 +150,7 @@ public class TooltipHelper {
     }
 
     private static void fixPullTime(List<Component> tooltip, ItemStack stack) {
-        String attributeTranslationKey = "attribute.name.generic.pull_time";
+        String attributeTranslationKey = "attribute.name.pull_time";
         for (int i = 0; i < tooltip.size(); i++) {
             Component line = tooltip.get(i);
             ComponentContents content = line.getContents();
@@ -114,8 +162,9 @@ public class TooltipHelper {
                         if (arg instanceof String string) {
                             try {
                                 attributeValue = Double.parseDouble(string);
-                                if (ItemHelper.checkEnchantmentLevel(stack, Enchantments.QUICK_CHARGE).isPresent()){
-                                    attributeValue -= 0.25 * ItemHelper.checkEnchantmentLevel(stack, Enchantments.QUICK_CHARGE).get();
+                                Optional<Integer> quickChargeLevel = ItemHelper.checkEnchantmentLevel(stack, Enchantments.QUICK_CHARGE);
+                                if (quickChargeLevel.isPresent()){
+                                    attributeValue -= 0.25 * quickChargeLevel.get();
                                 }
                             } catch (Exception ignored) {
 
