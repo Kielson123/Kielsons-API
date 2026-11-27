@@ -1,6 +1,6 @@
 package com.kielson.mixin.luck;
 
-import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
+import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(UniformContainerBase.class)
+@Mixin(LootPoolSingletonContainer.class)
 public class LootPoolSingletonContainerMixin {
 
     @Shadow @Final @Mutable protected int quality;

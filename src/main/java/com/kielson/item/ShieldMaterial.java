@@ -21,12 +21,12 @@ public record ShieldMaterial(int durability, float baseBlockedDamage, float bloc
                 .durability(durability)
                 .repairable(repairItems)
                 .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-                .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(
+                .component(DataComponents.BLOCKS_ATTACKS, new BlocksAttacks(
                         0.25F,
                         disabledCooldown / 5F,
                         List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), baseBlockedDamage, blockedDamagePercentage)),
                         new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
-                        Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+                        Optional.of(DamageTypeTags.BYPASSES_SHIELD),
                         Optional.of(SoundEvents.SHIELD_BLOCK),
                         Optional.of(SoundEvents.SHIELD_BREAK)));
     }

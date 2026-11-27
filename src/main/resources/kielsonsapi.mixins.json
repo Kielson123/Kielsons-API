@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "com.kielson.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BlockMixin",
     "LivingEntityMixin",
@@ -24,7 +24,6 @@
   },
   "client": [
     "client.AbstractClientPlayerMixin",
-    "client.FirstPersonHandsAndItemsMixin",
-    "client.FirstPersonHandsAndItemsRendererMixin"
+    "client.ItemInHandRendererMixin"
   ]
 }

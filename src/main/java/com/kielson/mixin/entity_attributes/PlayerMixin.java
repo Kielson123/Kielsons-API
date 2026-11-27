@@ -42,7 +42,7 @@ abstract class PlayerMixin {
     /**
      * @author DaFuqs
      */
-    @ModifyVariable(method = "aiStep", at = @At("STORE"), name = "pickupArea")
+    @ModifyVariable(method = "aiStep", at = @At("STORE"), ordinal = 0)
     private AABB Kielson$adjustCollectionRange(AABB pickupArea) {
         AttributeInstance instance = player.getAttribute(KielsonsAPIAttributes.ITEM_PICK_UP_RANGE);
         if (instance != null) {

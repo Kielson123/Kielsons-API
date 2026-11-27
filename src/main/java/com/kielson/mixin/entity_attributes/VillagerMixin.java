@@ -24,7 +24,7 @@ abstract public class VillagerMixin extends AbstractVillager {
         double discountValue = player.getAttributeValue(KielsonsAPIAttributes.TRADE_DISCOUNT_MULTIPLIER);
 
         for(MerchantOffer offer : this.getOffers()){
-            offer.addToSpecialPriceDiff((int) (offer.getBaseCostA().count() * discountValue) - offer.getBaseCostA().count());
+            offer.addToSpecialPriceDiff((int) (offer.getBaseCostA().getCount() * discountValue) - offer.getBaseCostA().getCount());
         }
     }
 }

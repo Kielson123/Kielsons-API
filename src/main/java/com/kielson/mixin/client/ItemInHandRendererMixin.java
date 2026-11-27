@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.player.FirstPersonHandsAndItems;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -16,30 +16,35 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Environment(EnvType.CLIENT)
-@Mixin(FirstPersonHandsAndItems.class)
-abstract class FirstPersonHandsAndItemsMixin {
+@Mixin(ItemInHandRenderer.class)
+abstract class ItemInHandRendererMixin {
 
-    @ModifyExpressionValue(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z", ordinal = 0))
+    @ModifyExpressionValue(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z", ordinal = 0))
     private static boolean KielsonsAPI$addReferencesToCustomBow(boolean original, @Local(ordinal = 0) ItemStack mainHandItem, @Local(ordinal = 1) ItemStack offhandItem) {
         return original || mainHandItem.getItem() instanceof BowItem || offhandItem.getItem() instanceof BowItem;
     }
 
-    @ModifyExpressionValue(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z", ordinal = 2))
+    @ModifyExpressionValue(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z", ordinal = 2))
     private static boolean KielsonsAPI$addReferencesToCustomCrossbow(boolean original, @Local(ordinal = 0) ItemStack mainHandItem, @Local(ordinal = 1) ItemStack offhandItem) {
         return original || mainHandItem.getItem() instanceof CrossbowItem || offhandItem.getItem() instanceof CrossbowItem;
     }
 
-    @ModifyExpressionValue(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z", ordinal = 4))
-    private static boolean KielsonsAPI$addReferencesWhileUsing(boolean original, @Local(ordinal = 2) ItemStack usedItemStack) {
+    @ModifyExpressionValue(method = "selectionUsingItemWhileHoldingBowLike", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z", ordinal = 0))
+    private static boolean KielsonsAPI$addReferencesWhileUsing(boolean original, @Local(ordinal = 0) ItemStack usedItemStack) {
         return original || usedItemStack.getItem() instanceof ProjectileWeaponItem;
     }
 
-    @ModifyExpressionValue(method = "isChargedCrossbow", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z"))
+    @ModifyExpressionValue(method = "isChargedCrossbow", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
     private static boolean KielsonsAPI$addReferencesToChargedCrossbow(boolean original, @Local(ordinal = 0, argsOnly = true) ItemStack item) {
         return original || item.getItem() instanceof CrossbowItem;
     }
 
-    @Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;getChargeDuration(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I"))
+    @ModifyExpressionValue(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
+    private boolean KielsonsAPI$addReferencesToCrossbow(boolean original, @Local(ordinal = 0, argsOnly = true) ItemStack itemStack) {
+        return original || itemStack.getItem() instanceof CrossbowItem;
+    }
+
+    @Redirect(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CrossbowItem;getChargeDuration(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)I"))
     private int KielsonsAPI$changeCrossbowPullTime(ItemStack crossbow, LivingEntity user) {
         return CustomCrossbow.getChargeDuration(crossbow, user);
     }
