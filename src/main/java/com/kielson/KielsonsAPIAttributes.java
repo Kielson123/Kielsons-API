@@ -5,7 +5,7 @@ import static com.kielson.KielsonsAPI.MOD_ID;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 
@@ -37,24 +37,24 @@ public class KielsonsAPIAttributes {
 
 
     private static Holder<Attribute> registerRanged(String name, double defaultValue, double minValue, double maxValue) {
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.fromNamespaceAndPath(MOD_ID, name),
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.fromNamespaceAndPath(MOD_ID, name),
                 new RangedAttribute("attribute.name." + name, defaultValue, minValue, maxValue).setSyncable(true));
     }
 
     private static Holder<Attribute> registerRanged(String name, double defaultValue, double minValue, double maxValue, Attribute.Sentiment sentiment) {
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.fromNamespaceAndPath(MOD_ID, name),
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.fromNamespaceAndPath(MOD_ID, name),
                 new RangedAttribute("attribute.name." + name, defaultValue, minValue, maxValue).setSyncable(true).setSentiment(sentiment));
     }
 
     private static Holder<Attribute> registerBoolean(String name, boolean defaultValue) {
         double defaultValueDouble = defaultValue ? 1.0 : 0.0;
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.fromNamespaceAndPath(MOD_ID, name),
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.fromNamespaceAndPath(MOD_ID, name),
                 new RangedAttribute("attribute.name." + name, defaultValueDouble, 0.0, 1.0).setSyncable(true));
     }
 
     private static Holder<Attribute> registerBoolean(String name, boolean defaultValue, Attribute.Sentiment sentiment) {
         double defaultValueDouble = defaultValue ? 1.0 : 0.0;
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.fromNamespaceAndPath(MOD_ID, name),
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.fromNamespaceAndPath(MOD_ID, name),
                 new RangedAttribute("attribute.name." + name, defaultValueDouble, 0.0, 1.0).setSyncable(true).setSentiment(sentiment));
     }
 
