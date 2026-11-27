@@ -7,18 +7,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 abstract class PlayerMixin {
-    @Unique private final Player player = (Player) (Object)this;
-    @Shadow public float experienceProgress;
+    @Unique private final Player player = (Player) (Object) this;
 
     @Inject(method = "createAttributes()Lnet/minecraft/world/entity/ai/attributes/AttributeSupplier$Builder;", require = 1, allow = 1, at = @At("RETURN"))
     private static void Kielson$addPlayerAttributes(final CallbackInfoReturnable<AttributeSupplier.Builder> info) {
@@ -34,11 +31,12 @@ abstract class PlayerMixin {
                 .add(KielsonsAPIAttributes.PIGLIN_IMMUNITY);
     }
 
-    @Inject(method = "giveExperiencePoints", at = @At(value = "HEAD"))
-    private void Kielson$changeExperience(int i, CallbackInfo ci) {
-        if(player.getAttribute(KielsonsAPIAttributes.EXPERIENCE_MULTIPLIER) != null) {
-            experienceProgress = experienceProgress * (float) player.getAttributeValue(KielsonsAPIAttributes.EXPERIENCE_MULTIPLIER);
+    @ModifyVariable(method = "giveExperiencePoints", at = @At("HEAD"), argsOnly = true)
+    private int Kielson$changeExperience(int points) {
+        if (points > 0 && player.getAttribute(KielsonsAPIAttributes.EXPERIENCE_MULTIPLIER) != null) {
+            return (int) (points * player.getAttributeValue(KielsonsAPIAttributes.EXPERIENCE_MULTIPLIER));
         }
+        return points;
     }
 
     /**

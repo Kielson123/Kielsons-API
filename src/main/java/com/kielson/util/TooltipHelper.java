@@ -2,7 +2,6 @@ package com.kielson.util;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import com.kielson.item.CustomShield;
@@ -57,10 +56,14 @@ public class TooltipHelper {
     }
 
     private static void addShieldTooltips(ItemStack stack, List<Component> lines){
-        BlocksAttacks.DamageReduction damageReduction = Objects.requireNonNull(stack.get(DataComponents.BLOCKS_ATTACKS)).damageReductions().getFirst();
+        BlocksAttacks blocksAttacks = stack.get(DataComponents.BLOCKS_ATTACKS);
+        if (blocksAttacks == null || blocksAttacks.damageReductions().isEmpty()) {
+            return;
+        }
+        BlocksAttacks.DamageReduction damageReduction = blocksAttacks.damageReductions().getFirst();
         String minBlockedDamage = String.valueOf(damageReduction.base()).replaceAll("[.]0+", "");
         String percBlockedDamage = String.valueOf(damageReduction.factor() * 100).replaceAll("[.]0+", "");
-        String disabledCooldown = String.valueOf(Objects.requireNonNull(stack.get(DataComponents.BLOCKS_ATTACKS)).disableCooldownScale() * 5).replaceAll("[.]0+", "");
+        String disabledCooldown = String.valueOf(blocksAttacks.disableCooldownScale() * 5).replaceAll("[.]0+", "");
 
         lines.addLast(Component.literal(""));
         lines.addLast(Component.translatable("shield.whenUsed").withStyle(ChatFormatting.GRAY));
@@ -109,7 +112,7 @@ public class TooltipHelper {
     }
 
     private static void fixRangedDamage(List<Component> tooltip, ItemStack stack) {
-        String attributeTranslationKey = "attribute.name.generic.ranged_damage";
+        String attributeTranslationKey = "attribute.name.ranged_damage";
         for (int i = 0; i < tooltip.size(); i++) {
             Component line = tooltip.get(i);
             ComponentContents content = line.getContents();
@@ -121,8 +124,9 @@ public class TooltipHelper {
                         if (arg instanceof String string) {
                             try {
                                 attributeValue = Double.parseDouble(string);
-                                if (ItemHelper.checkEnchantmentLevel(stack, Enchantments.POWER).isPresent()){
-                                    attributeValue += (attributeValue * 0.25) * (ItemHelper.checkEnchantmentLevel(stack, Enchantments.POWER).get() + 1);
+                                Optional<Integer> powerLevel = ItemHelper.checkEnchantmentLevel(stack, Enchantments.POWER);
+                                if (powerLevel.isPresent()){
+                                    attributeValue += (attributeValue * 0.25) * (powerLevel.get() + 1);
                                 }
                             } catch (Exception ignored) {
                             }
@@ -148,7 +152,7 @@ public class TooltipHelper {
     }
 
     private static void fixPullTime(List<Component> tooltip, ItemStack stack) {
-        String attributeTranslationKey = "attribute.name.generic.pull_time";
+        String attributeTranslationKey = "attribute.name.pull_time";
         for (int i = 0; i < tooltip.size(); i++) {
             Component line = tooltip.get(i);
             ComponentContents content = line.getContents();
@@ -160,8 +164,9 @@ public class TooltipHelper {
                         if (arg instanceof String string) {
                             try {
                                 attributeValue = Double.parseDouble(string);
-                                if (ItemHelper.checkEnchantmentLevel(stack, Enchantments.QUICK_CHARGE).isPresent()){
-                                    attributeValue -= 0.25 * ItemHelper.checkEnchantmentLevel(stack, Enchantments.QUICK_CHARGE).get();
+                                Optional<Integer> quickChargeLevel = ItemHelper.checkEnchantmentLevel(stack, Enchantments.QUICK_CHARGE);
+                                if (quickChargeLevel.isPresent()){
+                                    attributeValue -= 0.25 * quickChargeLevel.get();
                                 }
                             } catch (Exception ignored) {
 

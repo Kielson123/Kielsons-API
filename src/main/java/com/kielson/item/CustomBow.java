@@ -29,7 +29,6 @@ import org.jspecify.annotations.NonNull;
 import static com.kielson.KielsonsAPI.MOD_ID;
 
 public class CustomBow extends BowItem {
-    public static boolean IGNORE_MIXIN = false;
     private final RangedWeaponStats stats;
 
     public CustomBow(RangedWeaponStats stats, Properties settings) {
@@ -38,7 +37,7 @@ public class CustomBow extends BowItem {
     }
 
     private static Properties applyCustomStats(Properties settings, RangedWeaponStats stats) {
-        IGNORE_MIXIN = true;
+        RangedWeaponHelper.markCustomRangedProperties(settings);
         return settings.attributes(ItemAttributeModifiers.builder()
                 .add(KielsonsAPIAttributes.RANGED_DAMAGE,
                         new AttributeModifier(Identifier.fromNamespaceAndPath(MOD_ID, "custom_bow"), stats.damage(), AttributeModifier.Operation.ADD_VALUE),
@@ -74,6 +73,7 @@ public class CustomBow extends BowItem {
                     1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + power * 0.5F
             );
             player.awardStat(Stats.ITEM_USED.get(this));
+            return true;
         }
 
         return false;

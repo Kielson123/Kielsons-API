@@ -2,7 +2,7 @@ package com.kielson.mixin.luck;
 
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(LootPool.class)
 public class LootPoolMixin {
 
-    @Redirect(method = "addRandomItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/loot/providers/number/NumberProvider;getInt(Lnet/minecraft/world/level/storage/loot/LootContext;)I"))
-    private int Kielson$applyGlobalLuckToRolls(NumberProvider provider, LootContext context) {
+    @Redirect(method = "addRandomItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/loot/providers/number/ints/ContextIntProvider;getInt(Lnet/minecraft/world/level/storage/loot/LootContext;)I"))
+    private int Kielson$applyGlobalLuckToRolls(ContextIntProvider provider, LootContext context) {
         int baseRolls = provider.getInt(context);
         float luck = context.getLuck();
         if (luck == 0) {

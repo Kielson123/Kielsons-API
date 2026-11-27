@@ -1,7 +1,7 @@
 package com.kielson.mixin.ranged;
 
 import com.kielson.KielsonsAPIAttributes;
-import com.kielson.item.CustomCrossbow;
+import com.kielson.util.RangedWeaponHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -22,8 +22,7 @@ abstract class CrossbowItemMixin {
 
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ProjectileWeaponItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"))
     private static Item.Properties Kielson$addCustomAttributes(Item.Properties settings) {
-        if (CustomCrossbow.IGNORE_MIXIN) {
-            CustomCrossbow.IGNORE_MIXIN = false;
+        if (RangedWeaponHelper.consumeCustomRangedProperties(settings)) {
             return settings;
         }
         return settings.attributes(ItemAttributeModifiers.builder()

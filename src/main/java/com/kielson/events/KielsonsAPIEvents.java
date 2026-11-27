@@ -43,9 +43,9 @@ public class KielsonsAPIEvents {
             return (float) (original * livingEntity.getAttributeValue(KielsonsAPIAttributes.HEALING_MULTIPLIER));
         });
         KielsonsAPIEvents.EVERY_SECOND.register(livingEntity -> {
-            if(livingEntity.getAttribute(KielsonsAPIAttributes.PASSIVE_REGENERATION) != null){
+            if (!livingEntity.level().isClientSide() && livingEntity.getAttribute(KielsonsAPIAttributes.PASSIVE_REGENERATION) != null) {
                 double attributeValue = livingEntity.getAttributeValue(KielsonsAPIAttributes.PASSIVE_REGENERATION);
-                if(attributeValue > 0){
+                if (attributeValue > 0) {
                     livingEntity.heal((float) attributeValue);
                 }
             }

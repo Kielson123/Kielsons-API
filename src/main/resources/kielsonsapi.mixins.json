@@ -24,6 +24,7 @@
   },
   "client": [
     "client.AbstractClientPlayerMixin",
-    "client.ItemInHandRendererMixin"
+    "client.FirstPersonHandsAndItemsMixin",
+    "client.FirstPersonHandsAndItemsRendererMixin"
   ]
 }
