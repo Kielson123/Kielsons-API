@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 	id "com.modrinth.minotaur" version "2.+"
 }
@@ -11,12 +11,12 @@ base {
 	archivesName = project.archives_base_name
 }
 
-repositories {
-
-}
-
 loom {
 	accessWidenerPath = file("src/main/resources/kielsonsapi.accesswidener")
+}
+
+repositories {
+
 }
 
 fabricApi {
@@ -31,14 +31,14 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
 }
 
 processResources {
-	inputs.property "version", project.version
+	def version = project.version
+	inputs.property "version", version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
+		expand "version": version
 	}
 }
 
@@ -49,15 +49,20 @@ tasks.withType(JavaCompile).configureEach {
 java {
 	withSourcesJar()
 
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+
 	sourceCompatibility = JavaVersion.VERSION_21
 	targetCompatibility = JavaVersion.VERSION_21
 }
 
 jar {
-	inputs.property "archivesName", project.base.archivesName
+	def projectName = project.name
+	inputs.property "projectName", projectName
 
 	from("LICENSE") {
-		rename { "${it}_${inputs.properties.archivesName}"}
+		rename { "${it}_$projectName"}
 	}
 }
 
@@ -69,9 +74,7 @@ publishing {
 		}
 	}
 
-	repositories {
-
-	}
+	repositories {	}
 }
 
 modrinth {

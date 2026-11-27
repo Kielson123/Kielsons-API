@@ -12,18 +12,17 @@ public class KielsonsAPI implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		KielsonsAPIEntityAttributes.initialize();
+		KielsonsAPIAttributes.initialize();
 		KielsonsAPIComponents.initialize();
-
-		KielsonsAPIEvents.ON_HEAL.register((livingEntity, original) -> {
-			if(original == 0f || livingEntity.getAttribute(KielsonsAPIEntityAttributes.HEALING_MULTIPLIER) == null) return original;
-			return (float) (original * livingEntity.getAttributeValue(KielsonsAPIEntityAttributes.HEALING_MULTIPLIER));
-		});
+		KielsonsAPIEvents.initialize();
 	}
 
-	public static boolean isKielsonsEnhancedCombatLoaded(){
-		return FabricLoader.getInstance().isModLoaded("kielsons_enhanced_combat");
+	public static boolean isExpandedWeaponryLoaded(){
+		return FabricLoader.getInstance().isModLoaded("expanded_weaponry");
+	}
 
+	public static boolean isRingsAndThingsLoaded(){
+		return FabricLoader.getInstance().isModLoaded("rings_and_things");
 	}
 	public static boolean isBetterCombatLoaded(){
 		return FabricLoader.getInstance().isModLoaded("bettercombat");
