@@ -41,7 +41,7 @@ public abstract class EntityMixin {
     @Inject(method = "checkBelowWorld", at = @At("HEAD"), cancellable = true)
     private void ringsAndThings$voidImmunityTeleport(CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
-        if (this.getY() < this.level().getMinY() - 64) {
+        if (this.getY() < this.level().getMinBuildHeight() - 64) {
 
             if (entity instanceof Player player && !player.level().isClientSide()) {
 
@@ -61,7 +61,7 @@ public abstract class EntityMixin {
 
                                     int y = serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING, checkX, checkZ);
 
-                                    if (y > serverLevel.getMinY()) {
+                                    if (y > serverLevel.getMinBuildHeight()) {
                                         safePos = new BlockPos(checkX, y, checkZ);
                                         break searchLoop;
                                     }
@@ -76,7 +76,7 @@ public abstract class EntityMixin {
                         serverLevel.setBlockAndUpdate(safePos.below(), Blocks.GLASS.defaultBlockState());
                     }
 
-                    player.teleportTo(serverLevel, safePos.getX() + 0.5, safePos.getY() + 0.1, safePos.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
+                    player.teleportTo(serverLevel, safePos.getX() + 0.5, safePos.getY() + 0.1, safePos.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot());
 
                     player.setDeltaMovement(0, 0, 0);
                     player.fallDistance = 0.0f;

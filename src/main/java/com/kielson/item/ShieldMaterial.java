@@ -1,33 +1,27 @@
 package com.kielson.item;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
-
-import java.util.List;
-import java.util.Optional;
 
 public record ShieldMaterial(int durability, float baseBlockedDamage, float blockedDamagePercentage, float disabledCooldown, TagKey<Item> repairItems) {
 
-    public static final ShieldMaterial IRON = new ShieldMaterial(30, 1.0F, 0.555F, 1F, ItemTags.REPAIRS_IRON_ARMOR);
+    public static final ShieldMaterial IRON = new ShieldMaterial(30, 1.0F, 0.555F, 1F, ConventionalItemTags.IRON_INGOTS);
 
-    public Item.Properties applyShieldProperties(final Item.Properties properties){
+    public Item.Properties applyShieldProperties(final Item.Properties properties) {
         return properties
                 .durability(durability)
-                .repairable(repairItems)
-                .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-                .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(
-                        0.25F,
-                        disabledCooldown / 5F,
-                        List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), baseBlockedDamage, blockedDamagePercentage)),
-                        new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
-                        Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
-                        Optional.of(SoundEvents.SHIELD_BLOCK),
-                        Optional.of(SoundEvents.SHIELD_BREAK)));
+                .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+    }
+
+    public float calculateBlockedDamage(float incomingDamage) {
+        return Mth.clamp(this.baseBlockedDamage + this.blockedDamagePercentage * incomingDamage, 0.0F, incomingDamage);
+    }
+
+    public int getDisabledCooldownTicks() {
+        return Math.max(0, Math.round(this.disabledCooldown * 20.0F));
     }
 }

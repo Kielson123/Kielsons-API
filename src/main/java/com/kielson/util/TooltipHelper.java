@@ -5,15 +5,14 @@ import java.util.List;
 import java.util.Optional;
 
 import com.kielson.item.CustomShield;
+import com.kielson.item.ShieldMaterial;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -55,15 +54,14 @@ public class TooltipHelper {
         }
     }
 
-    private static void addShieldTooltips(ItemStack stack, List<Component> lines){
-        BlocksAttacks blocksAttacks = stack.get(DataComponents.BLOCKS_ATTACKS);
-        if (blocksAttacks == null || blocksAttacks.damageReductions().isEmpty()) {
+    private static void addShieldTooltips(ItemStack stack, List<Component> lines) {
+        if (!(stack.getItem() instanceof CustomShield customShield)) {
             return;
         }
-        BlocksAttacks.DamageReduction damageReduction = blocksAttacks.damageReductions().getFirst();
-        String minBlockedDamage = String.valueOf(damageReduction.base()).replaceAll("[.]0+", "");
-        String percBlockedDamage = String.valueOf(damageReduction.factor() * 100).replaceAll("[.]0+", "");
-        String disabledCooldown = String.valueOf(blocksAttacks.disableCooldownScale() * 5).replaceAll("[.]0+", "");
+        ShieldMaterial material = customShield.getMaterial();
+        String minBlockedDamage = String.valueOf(material.baseBlockedDamage()).replaceAll("[.]0+", "");
+        String percBlockedDamage = String.valueOf(material.blockedDamagePercentage() * 100).replaceAll("[.]0+", "");
+        String disabledCooldown = String.valueOf(material.disabledCooldown()).replaceAll("[.]0+", "");
 
         lines.addLast(Component.literal(""));
         lines.addLast(Component.translatable("shield.whenUsed").withStyle(ChatFormatting.GRAY));

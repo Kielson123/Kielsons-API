@@ -4,25 +4,25 @@ import com.kielson.KielsonsAPIAttributes;
 import com.kielson.util.RangedWeaponHelper;
 import com.kielson.util.RangedWeaponStats;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 import static com.kielson.KielsonsAPI.MOD_ID;
 
@@ -34,36 +34,40 @@ public class CustomCrossbow extends CrossbowItem {
         this.stats = stats;
     }
 
+    public RangedWeaponStats getStats() {
+        return this.stats;
+    }
+
     private static Properties applyCustomStats(Properties settings, RangedWeaponStats stats) {
         RangedWeaponHelper.markCustomRangedProperties(settings);
         return settings.attributes(ItemAttributeModifiers.builder()
                 .add(KielsonsAPIAttributes.RANGED_DAMAGE,
-                        new AttributeModifier(Identifier.fromNamespaceAndPath(MOD_ID, "custom_crossbow"), stats.damage(), AttributeModifier.Operation.ADD_VALUE),
+                        new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "custom_crossbow"), stats.damage(), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.HAND)
                 .add(KielsonsAPIAttributes.PULL_TIME,
-                        new AttributeModifier(Identifier.fromNamespaceAndPath(MOD_ID, "custom_crossbow"), stats.pullTime(), AttributeModifier.Operation.ADD_VALUE),
+                        new AttributeModifier(ResourceLocation.fromNamespaceAndPath(MOD_ID, "custom_crossbow"), stats.pullTime(), AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.HAND)
                 .build());
     }
 
     @Override
-    public @NonNull InteractionResult use(@NonNull Level level, Player player, @NonNull InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
 
         if (charged != null && !charged.isEmpty()) {
             this.performShooting(level, player, hand, stack, getShootingPower(charged), 1.0F, null);
-            return InteractionResult.CONSUME;
+            return InteractionResultHolder.consume(stack);
         }
         if (!player.getProjectile(stack).isEmpty()) {
             player.startUsingItem(hand);
-            return InteractionResult.CONSUME;
+            return InteractionResultHolder.consume(stack);
         }
-        return InteractionResult.FAIL;
+        return InteractionResultHolder.fail(stack);
     }
 
     @Override
-    public void onUseTick(Level level, @NonNull LivingEntity livingEntity, @NonNull ItemStack itemStack, int remainingUseTicks) {
+    public void onUseTick(Level level, @NotNull LivingEntity livingEntity, @NotNull ItemStack itemStack, int remainingUseTicks) {
         if (!level.isClientSide()) {
             int maxUseTime = itemStack.getUseDuration(livingEntity);
             int currentUseTicks = maxUseTime - remainingUseTicks;
@@ -75,7 +79,7 @@ public class CustomCrossbow extends CrossbowItem {
 
                 SoundSource soundSource = livingEntity instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE;
                 level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
-                        SoundEvents.CROSSBOW_LOADING_END, soundSource, 1.0F, 1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.20F);
+                        SoundEvents.CROSSBOW_LOADING_END.value(), soundSource, 1.0F, 1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.20F);
             }
         }
     }
@@ -88,14 +92,24 @@ public class CustomCrossbow extends CrossbowItem {
     }
 
     @Override
-    public boolean releaseUsing(@NonNull ItemStack stack, @NonNull Level level, @NonNull LivingEntity entity, int timeLeft) {
+    public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity, int timeLeft) {
         int timeHeld = this.getUseDuration(stack, entity) - timeLeft;
         float charge = (float) timeHeld / (float) CustomCrossbow.getChargeDuration(stack, entity);
-        return charge >= 1.0F && CrossbowItem.isCharged(stack);
+        if (charge >= 1.0F && !CrossbowItem.isCharged(stack) && CrossbowItem.tryLoadProjectiles(entity, stack)) {
+            ChargingSounds sounds = this.getChargingSounds(stack);
+            sounds.end().ifPresent(sound -> level.playSound(
+                    null,
+                    entity.getX(), entity.getY(), entity.getZ(),
+                    sound.value(),
+                    entity.getSoundSource(),
+                    1.0F,
+                    1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
+            ));
+        }
     }
 
     @Override
-    protected void shootProjectile(@NonNull LivingEntity shooter, @NonNull Projectile projectile, int index, float power, float uncertainty, float angle, @Nullable LivingEntity targetOverride) {
+    protected void shootProjectile(@NotNull LivingEntity shooter, @NotNull Projectile projectile, int index, float power, float uncertainty, float angle, @Nullable LivingEntity targetOverride) {
         super.shootProjectile(shooter, projectile, index, power, uncertainty, angle, targetOverride);
 
         if (projectile instanceof AbstractArrow arrow) {
@@ -104,14 +118,13 @@ public class CustomCrossbow extends CrossbowItem {
     }
 
     @Override
-    protected @NonNull Projectile createProjectile(@NonNull Level level, @NonNull LivingEntity shooter, @NonNull ItemStack weapon, @NonNull ItemStack ammo, boolean crit) {
+    protected @NotNull Projectile createProjectile(@NotNull Level level, @NotNull LivingEntity shooter, @NotNull ItemStack weapon, @NotNull ItemStack ammo, boolean crit) {
         Projectile proj = super.createProjectile(level, shooter, weapon, ammo, crit);
 
         if (proj instanceof AbstractArrow arrow) {
-            if(shooter.getAttribute(KielsonsAPIAttributes.RANGED_DAMAGE) == null){
+            if (shooter.getAttribute(KielsonsAPIAttributes.RANGED_DAMAGE) == null) {
                 arrow.setBaseDamage(9 / stats.velocity());
-            }
-            else {
+            } else {
                 arrow.setBaseDamage(shooter.getAttributeValue(KielsonsAPIAttributes.RANGED_DAMAGE) / stats.velocity());
             }
         }
@@ -119,7 +132,7 @@ public class CustomCrossbow extends CrossbowItem {
     }
 
     @Override
-    public @NonNull ItemUseAnimation getUseAnimation(@NonNull ItemStack stack) {
-        return ItemUseAnimation.CROSSBOW;
+    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
+        return UseAnim.CROSSBOW;
     }
 }

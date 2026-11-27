@@ -2,8 +2,8 @@ package com.kielson.mixin.entity_attributes;
 
 import com.kielson.KielsonsAPIAttributes;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.Level;
@@ -24,7 +24,7 @@ abstract public class VillagerMixin extends AbstractVillager {
         double discountValue = player.getAttributeValue(KielsonsAPIAttributes.TRADE_DISCOUNT_MULTIPLIER);
 
         for(MerchantOffer offer : this.getOffers()){
-            offer.addToSpecialPriceDiff((int) (offer.getBaseCostA().count() * discountValue) - offer.getBaseCostA().count());
+            offer.addToSpecialPriceDiff((int) (offer.getBaseCostA().getCount() * discountValue) - offer.getBaseCostA().getCount());
         }
     }
 }
