@@ -4,8 +4,8 @@ import com.kielson.KielsonsAPIAttributes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
@@ -17,7 +17,7 @@ abstract class AbstractClientPlayerMixin{
 
     @Redirect(method = "getFieldOfViewModifier", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z"))
     private boolean Kielson$getFovMultiplier(ItemStack instance, Object o){
-        return o instanceof ProjectileWeaponItem && !(abstractClientPlayer.isScoping());
+        return instance.getItem() instanceof BowItem && !abstractClientPlayer.isScoping();
     }
 
     @ModifyConstant(method = "getFieldOfViewModifier", constant = @Constant(floatValue = 20.0F))

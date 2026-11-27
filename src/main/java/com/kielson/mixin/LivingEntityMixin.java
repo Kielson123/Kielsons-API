@@ -47,19 +47,12 @@ abstract class LivingEntityMixin{
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void Kielson$tick(CallbackInfo info) {
-        if(this.tickSeconds < 20){
-            this.tickSeconds++;
-        }
-        else{
+        if (++this.tickSeconds >= 20) {
             KielsonsAPIEvents.EVERY_SECOND.invoker().everySecond(livingEntity);
             this.tickSeconds = 0;
         }
 
-
-        if(this.tickMinutes < 1200){
-            this.tickMinutes++;
-        }
-        else{
+        if (++this.tickMinutes >= 1200) {
             KielsonsAPIEvents.EVERY_MINUTE.invoker().everyMinute(livingEntity);
             this.tickMinutes = 0;
         }

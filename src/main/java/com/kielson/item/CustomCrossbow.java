@@ -27,7 +27,6 @@ import org.jspecify.annotations.NonNull;
 import static com.kielson.KielsonsAPI.MOD_ID;
 
 public class CustomCrossbow extends CrossbowItem {
-    public static boolean IGNORE_MIXIN = false;
     private final RangedWeaponStats stats;
 
     public CustomCrossbow(RangedWeaponStats stats, Properties settings) {
@@ -36,7 +35,7 @@ public class CustomCrossbow extends CrossbowItem {
     }
 
     private static Properties applyCustomStats(Properties settings, RangedWeaponStats stats) {
-        IGNORE_MIXIN = true;
+        RangedWeaponHelper.markCustomRangedProperties(settings);
         return settings.attributes(ItemAttributeModifiers.builder()
                 .add(KielsonsAPIAttributes.RANGED_DAMAGE,
                         new AttributeModifier(Identifier.fromNamespaceAndPath(MOD_ID, "custom_crossbow"), stats.damage(), AttributeModifier.Operation.ADD_VALUE),
@@ -81,10 +80,17 @@ public class CustomCrossbow extends CrossbowItem {
         }
     }
 
+    public static int getChargeDuration(ItemStack stack, LivingEntity shooter) {
+        float basePullTime = stack.getItem() instanceof CustomCrossbow customCrossbow
+                ? (float) customCrossbow.stats.pullTime()
+                : 1.25F;
+        return Math.max(1, (int) RangedWeaponHelper.getCrossbowCharge(stack, shooter, basePullTime));
+    }
+
     @Override
     public boolean releaseUsing(@NonNull ItemStack stack, @NonNull Level level, @NonNull LivingEntity entity, int timeLeft) {
         int timeHeld = this.getUseDuration(stack, entity) - timeLeft;
-        float charge = (float) timeHeld / (float) getChargeDuration(stack, entity);
+        float charge = (float) timeHeld / (float) CustomCrossbow.getChargeDuration(stack, entity);
         return charge >= 1.0F && CrossbowItem.isCharged(stack);
     }
 
